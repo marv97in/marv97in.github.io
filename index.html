@@ -145,7 +145,7 @@ dialog::backdrop{display:none}
   <nav id="tabs">
     <button data-t="home">Home</button><button data-t="jobs">Jobs</button><button data-t="queue">Queue</button><button data-t="stock">Stock</button><button data-t="buy">Order stock</button><button data-t="fin">Finances</button><button data-t="staff" hidden>Staff</button><button data-t="hist" hidden>Login history</button>
   </nav>
-  <div class="side-foot"><div id="whoami" style="color:#b8b2aa;padding:0 4px;font-size:13px"></div><button class="ghost" id="bizb">Business &amp; logo</button><button class="ghost" id="setb">Rates</button><button class="ghost" id="outb">Log out</button></div>
+  <div class="side-foot"><div id="whoami" style="color:#b8b2aa;padding:0 4px;font-size:13px"></div><button class="ghost" id="bizb">Business &amp; logo</button><button class="ghost" id="setb">Rates</button><button class="ghost" id="bkb">Backup &amp; restore</button><button class="ghost" id="outb">Log out</button></div>
 </header>
 
 <section id="p-jobs" class="cols">
@@ -297,7 +297,7 @@ let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!D.mats){D=seed();try{const o=JSON.parse(localStorage.getItem("laser-shop-v1"));if(o){D.jobs=o.jobs||[];D.exp=o.exp||[];D.nid=Math.max(D.nid,o.nid||0)}}catch(e){}}
 D.po=D.po||[];D.rm=D.rm||[];D.log=D.log||[];D.users=D.users||[];D.req=D.req||[];D.biz=D.biz||{name:"LaserHaus",phone:"",address:"",note:"Thank you for your business.",logo:""};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let frozen=false;const save=()=>{if(frozen)return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const $=s=>document.querySelector(s);
 const money=n=>(n||0).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
 const mat=id=>D.mats.find(m=>m.id==id);
@@ -672,7 +672,7 @@ const dur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+
 function applyRole(){
   const adm=me.role=="admin";
   document.querySelectorAll('#tabs [data-t="fin"],#tabs [data-t="staff"],#tabs [data-t="hist"]').forEach(b=>b.hidden=!adm);
-  $("#setb").hidden=!adm;$("#bizb").hidden=!adm;
+  $("#setb").hidden=!adm;$("#bkb").hidden=!adm;$("#bizb").hidden=!adm;
   $("#whoami").textContent=me.name+" · "+(adm?"Admin":"Staff");
 }
 function showLock(mode){
@@ -868,6 +868,21 @@ async function invoicePdf(id,mode){
   pages.push(ops.join("\n"));
   return {blob:buildPdf(pages,img,PW,PH),name:"Invoice-"+no+".pdf"};
 }
+function bkDlg(){dlg.dataset.mode="bk";dlg.classList.remove("wide");
+  dlg.innerHTML=`<h3>Backup &amp; restore</h3><p class="mute" style="margin:6px 0 12px">Data lives on each device. Use a backup file to move everything (accounts, jobs, stock, finances, settings) to another phone or computer.</p><button class="btn" id="bkdl" style="width:100%">Download backup file</button><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label for="bkf">Restore from a backup file</label><input id="bkf" type="file" accept=".json,application/json"><p class="mute" style="margin:8px 0 0;font-size:13px"><b>Restoring replaces everything on this device</b> with the file's data, including accounts. You will log in again with the accounts from the backup.</p><p id="bkmsg" class="bad" style="margin:8px 0 0" role="alert"></p><div class="row" style="margin-top:12px"><button class="ghost grow" data-x>Close</button></div>`;dlg.showModal()}
+$("#bkb").onclick=bkDlg;
+dlg.addEventListener("click",async e=>{if(e.target.id!="bkdl")return;const m=$("#bkmsg");m.className="mute";
+  const name="LaserHaus-backup-"+new Date().toISOString().slice(0,10)+".json",blob=new Blob([JSON.stringify({app:"laserhaus",v:2,saved:Date.now(),data:D})],{type:"application/json"});
+  if(dl){try{const r=await dl.save({filename:name,data:blob});m.textContent=r&&r.status=="saved"?"Saved "+name:"";return}catch(x){if(x&&x.code=="declined"){m.textContent="";return}}}
+  try{anchorDl(blob,name);m.textContent="Download started: "+name}catch(x){m.className="bad";m.textContent="Couldn't save the backup: "+((x&&x.message)||x)}});
+dlg.addEventListener("change",e=>{if(e.target.id!="bkf")return;const f=e.target.files[0],m=$("#bkmsg");if(!f)return;m.className="bad";
+  const r=new FileReader();r.onerror=()=>{m.textContent="Couldn't read that file."};
+  r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){m.textContent="That isn't a valid backup file.";return}
+    const d=o&&o.app=="laserhaus"?o.data:o;if(!d||!Array.isArray(d.mats)||!Array.isArray(d.jobs)){m.textContent="That file isn't a LaserHaus backup.";return}
+    if(!confirm("Replace ALL data on this device with the backup? This cannot be undone."))return;
+    frozen=true;try{localStorage.setItem(KEY,JSON.stringify(d));sessionStorage.removeItem(SKEY)}catch(x){frozen=false;m.textContent="Couldn't save the restored data.";return}
+    m.className="ok";m.textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)};
+  r.readAsText(f)});
 const anchorDl=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
 const invSay=(t,bad)=>{const m=$("#invmsg");if(m){m.style.color=bad?"var(--bad)":"";m.textContent=t}};
 async function invSave(id,mode){
