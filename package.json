@@ -1,0 +1,39 @@
+{
+  "name": "laserhaus",
+  "productName": "LaserHaus",
+  "version": "1.0.0",
+  "description": "LaserHaus laser cutting shop: jobs, queue, stock and finances",
+  "main": "main.js",
+  "author": "LaserHaus",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "xlsx": "0.18.5",
+    "jspdf": "2.5.1",
+    "jspdf-autotable": "3.8.2"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.laserhaus.app",
+    "productName": "LaserHaus",
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
