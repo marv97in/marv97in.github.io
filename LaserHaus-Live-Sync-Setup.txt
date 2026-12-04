@@ -1,0 +1,51 @@
+LASERHAUS LIVE SYNC - SETUP (about 5 minutes, free)
+====================================================
+Live sync keeps ALL your computers and phones on the same data at the same time:
+orders, queue, stock, finances, expenses, staff accounts, login history, settings.
+When someone saves an order on one device it appears on the others within a second.
+
+PART 1 - Create the free online database (once)
+-----------------------------------------------
+1. Go to https://console.firebase.google.com and sign in with a Google account.
+2. Click "Create a project", give it any name (e.g. laserhaus), turn Google Analytics OFF, Create.
+3. In the left menu choose Build -> Realtime Database -> "Create Database".
+   Pick any location, choose "Start in locked mode", Enable.
+4. Open the "Rules" tab. Delete everything and paste exactly this, then click Publish:
+
+   {"rules":{".read":false,".write":false,"shops":{"$shop":{".read":true,".write":true}}}}
+
+5. Open the "Data" tab. Copy the address shown at the top, it looks like
+   https://laserhaus-default-rtdb.firebaseio.com   (or ...firebasedatabase.app)
+
+PART 2 - Connect the first device (the one that already has your data)
+----------------------------------------------------------------------
+1. Log in as admin, click "Live sync" (left menu, bottom).
+2. Paste the database address. Click "Generate" to make your Shop key (or type your own long secret).
+3. Click Connect. The page reloads and shows "Live sync on". Your data is now uploaded.
+4. WRITE DOWN the address and the Shop key.
+
+PART 3 - Connect every other computer / phone
+----------------------------------------------
+1. Open LaserHaus on the new device. On the "Create the admin account" screen click
+   "Already using LaserHaus on another device? Connect live sync".
+2. Enter the SAME address and Shop key, click Connect.
+3. It loads everything and shows the normal login. Sign in with your normal LaserHaus username/password.
+   (If the device already has its own data you will be asked to confirm that it gets replaced.)
+
+HOW IT BEHAVES
+--------------
+* Works offline: if a device loses internet you can keep working; it shows "Offline" and
+  catches up automatically when the connection returns.
+* If two devices save an order at the same moment and get the same number, one is renumbered
+  automatically so every order number stays unique.
+* If two people edit the SAME record at the same moment (e.g. the same stock sheet count), the
+  most recent change wins. Different records never overwrite each other.
+* Keep the devices' clocks correct (automatic date/time) - "most recent wins" uses the clock.
+* Shop key = your password for the data. Anyone with BOTH the address and the key can read and
+  change your data, so don't post them. Staff accounts and password hashes are stored in it.
+  To cut access, create a new key on a device (Disconnect, then connect with a new key) and
+  reconnect your devices.
+* Live sync works in the laptop file (LaserHaus.html), the desktop app, and the iPhone app.
+  It does not work inside the claude.ai preview page (that page blocks outside connections).
+* Backup & restore still works; with live sync ON a restore replaces the shared data everywhere.
+* Free Firebase limits (1 GB stored, 10 GB/month traffic) are far above what a shop uses.

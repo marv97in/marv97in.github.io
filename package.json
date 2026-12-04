@@ -1,0 +1,13 @@
+{
+  "name": "laserhaus-ios",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prep": "mkdir -p www && cp -r index.html manifest.webmanifest icons www/",
+    "ios:add": "npm run prep && npx cap add ios",
+    "ios:sync": "npm run prep && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {"@capacitor/core": "^6.0.0", "@capacitor/ios": "^6.0.0"},
+  "devDependencies": {"@capacitor/cli": "^6.0.0"}
+}

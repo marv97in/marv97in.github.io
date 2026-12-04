@@ -1,0 +1,6 @@
+{
+  "appId": "com.laserhaus.shop",
+  "appName": "LaserHaus",
+  "webDir": "www",
+  "ios": {"contentInset": "always"}
+}
